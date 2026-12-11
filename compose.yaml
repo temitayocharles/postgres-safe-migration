@@ -1,0 +1,20 @@
+# Disposable teaching database. No host ports and no TCP listener.
+services:
+  db:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    command: ["postgres", "-c", "listen_addresses="]
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_DB: lab
+      POSTGRES_HOST_AUTH_METHOD: trust
+    network_mode: none
+    volumes:
+      - lab-data:/var/lib/postgresql/data
+      - ./db/001-seed.sql:/docker-entrypoint-initdb.d/001-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -X -U lab -d lab -Atqc 'SELECT count(*) FROM orders' | grep -qx 5000"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+volumes:
+  lab-data:
